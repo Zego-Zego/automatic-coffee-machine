@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System unavailable</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="simple-page">
+    <main class="simple-card">
+        <div class="big-icon">⚠️</div>
+        <h1>Something went wrong</h1>
+        <p>{{ message }}</p><a class="primary-button button-link" href="/">Try again</a>
+    </main>
+</body>
+
+</html>

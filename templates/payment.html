@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simulated Payment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="simple-page">
+    <main class="simple-card"><a class="back-link" href="/">← Back to menu</a>
+        <div class="big-icon">💳</div>
+        <p class="eyebrow">DEMO CHECKOUT</p>
+        <h1>Confirm your payment</h1>
+        <p>Order <strong>{{ order.order_number }}</strong></p>
+        <div class="receipt-total"><span>Total amount</span><strong>{{ order.total_amount|money }}</strong></div>
+        <p class="notice">This is a simulation. Clicking the button records a successful demo payment only. Do not enter
+            any real card details.</p>
+        <form method="post"><button class="primary-button">Simulate successful payment →</button></form>
+        <p class="tiny-note">No external payment service is contacted.</p>
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="admin-body">
+    <header class="topbar"><a class="brand" href="/">☕ Bean & Brew</a>
+        <div class="admin-top">Signed in as {{ session.admin_username }} <form method="post"
+                action="{{ url_for('admin_logout') }}"><button class="small-button">Log out</button></form>
+        </div>
+    </header>
+    <main class="admin-main">
+        <div class="admin-heading">
+            <div>
+                <p class="eyebrow">MANAGEMENT CONSOLE</p>
+                <h1>Admin dashboard</h1>
+            </div><a class="secondary-link" href="/">Open customer menu ↗</a>
+        </div>{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}<div class="stats-grid">
+            <div class="stat-card"><span>Total orders</span><strong>{{ summary.order_count }}</strong></div>
+            <div class="stat-card"><span>Paid sales</span><strong>{{ summary.sales|money }}</strong></div>
+            <div class="stat-card"><span>Ingredients</span><strong>{{ ingredients|length }}</strong></div>
+        </div>
+        <section class="admin-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MENU MANAGEMENT</p>
+                    <h2>Drinks</h2>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Drink</th>
+                            <th>Price ($)</th>
+                            <th>Availability</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for drink in drinks %}<tr>
+                            <form method="post" action="{{ url_for('update_drink', drink_id=drink.id) }}">
+                                <td><strong>{{ drink.name }}</strong><small>{{ drink.description or '' }}</small></td>
+                                <td><input class="table-input price-input" name="price" type="number" min="0"
+                                        max="9999.99" step="0.01" value="{{ '%.2f'|format(drink.price) }}" required>
+                                </td>
+                                <td><select class="table-input" name="is_available">
+                                        <option value="1" {% if drink.is_available %}selected{% endif %}>Available
+                                        </option>
+                                        <option value="0" {% if not drink.is_available %}selected{% endif %}>Unavailable
+                                        </option>
+                                    </select></td>
+                                <td><button class="small-button">Save</button></td>
+                            </form>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </section>
+        <section class="admin-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">INVENTORY</p>
+                    <h2>Ingredient stock</h2>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ingredient</th>
+                            <th>Current stock</th>
+                            <th>Minimum</th>
+                            <th>Restock amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for ingredient in ingredients %}<tr>
+                            <td><strong>{{ ingredient.name }}</strong><small>{{ ingredient.unit }}</small></td>
+                            <td><span
+                                    class="{% if ingredient.stock_quantity <= ingredient.minimum_stock %}low-stock{% endif %}">{{
+                                    ingredient.stock_quantity }}</span> {{ ingredient.unit }}</td>
+                            <td>{{ ingredient.minimum_stock }} {{ ingredient.unit }}</td>
+                            <form method="post" action="{{ url_for('restock', ingredient_id=ingredient.id) }}">
+                                <td><input class="table-input" name="amount" type="number" min="0.01" step="0.01"
+                                        placeholder="e.g. 250" required></td>
+                                <td><button class="small-button">Add stock</button></td>
+                            </form>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </section>
+        <section class="admin-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">RECENT ACTIVITY</p>
+                    <h2>Orders</h2>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for order in orders %}<tr>
+                            <td><a href="{{ url_for('receipt', order_id=order.id) }}">{{ order.order_number }}</a></td>
+                            <td>{{ order.created_at }}</td>
+                            <td>{{ order.total_amount|money }}</td>
+                            <td>{{ (order.payment_method or '—')|upper }} / {{ (order.payment_status or '—')|title }}
+                            </td>
+                            <td><span class="status-pill">{{ order.status|title }}</span></td>
+                            <td>{% if order.status == 'preparing' %}<form method="post"
+                                    action="{{ url_for('admin_complete', order_id=order.id) }}"><button
+                                        class="small-button">Complete</button></form>{% else %}—{% endif %}</td>
+                        </tr>{% else %}<tr>
+                            <td colspan="6">No orders yet.</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </section>
+        <p class="tiny-note">Sales include orders with a recorded successful simulated payment. Use this dashboard for
+            demo management only.</p>
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="simple-page">
+    <main class="simple-card"><a class="back-link" href="/">← Customer menu</a>
+        <div class="big-icon">🔐</div>
+        <p class="eyebrow">MANAGEMENT</p>
+        <h1>Admin login</h1>
+        <p>Sign in to manage drinks, inventory, and orders.</p>{% with messages =
+        get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div
+            class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}<form method="post"
+            class="form-stack"><label>Username<input name="username" required
+                    autocomplete="username"></label><label>Password<input name="password" type="password" required
+                    autocomplete="current-password"></label><button class="primary-button">Sign in →</button></form>
+        <p class="tiny-note">Create your first admin with <code>python create_admin.py</code>.</p>
+    </main>
+</body>
+
+</html>

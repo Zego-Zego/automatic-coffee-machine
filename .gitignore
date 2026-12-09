@@ -1,0 +1,9 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.env.*
+/coffee_vending_db.sql
+requirements.txt
+README_SETUP.md
+TEST_CHECKLIST.md

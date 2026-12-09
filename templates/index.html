@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bean & Brew | Coffee Vending</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script id="menu-options" type="application/json">{{ menu_options|tojson }}</script>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">☕ Bean & Brew</a><nav><a href="#menu">Menu</a><a href="{{ url_for('admin_login') }}">Admin</a></nav></header>
+<main class="layout">
+  <section class="menu-area">
+    <div class="hero"><p class="eyebrow">FRESHLY MADE, JUST FOR YOU</p><h1>Your coffee break<br><span>starts here.</span></h1><p>Choose your favorite drink and make it yours.</p></div>
+    <div class="section-heading" id="menu"><div><p class="eyebrow">OUR MENU</p><h2>Choose a drink</h2></div><span class="muted">{{ drinks|length }} drinks to choose from</span></div>
+    <div class="drink-grid">
+    {% for drink in drinks %}
+      <article class="drink-card {% if not drink.is_available %}unavailable{% endif %}">
+        <div class="drink-art art-{{ ((loop.index - 1) % 6) + 1 }}"><span>{% if 'tea' in drink.name|lower or 'lemon' in drink.name|lower %}🧋{% elif 'milkshake' in drink.name|lower %}🥤{% elif 'strawberry' in drink.name|lower %}🍓{% elif 'matcha' in drink.name|lower %}🍵{% else %}☕{% endif %}</span></div>
+        <div class="drink-info"><h3>{{ drink.name }}</h3><p>{{ drink.description or "Made fresh to order." }}</p>
+          <div class="drink-bottom"><strong>From {{ drink.price|money }}</strong>
+          {% if drink.is_available %}<button class="add-button" data-id="{{ drink.id }}" data-name="{{ drink.name }}" data-price="{{ drink.price }}">Customize</button>
+          {% else %}<span class="sold-out">Unavailable</span>{% endif %}</div>
+        </div>
+      </article>
+    {% else %}<p>No drinks are currently listed.</p>{% endfor %}
+    </div>
+  </section>
+  <aside class="cart-panel">
+    <div class="cart-title"><div><p class="eyebrow">YOUR SELECTION</p><h2>Order summary</h2></div><span class="cart-count" id="cart-count">0</span></div>
+    <div id="cart-items" class="cart-items"><div class="empty-cart"><span>🛍️</span><h3>Your cart is empty</h3><p>Add a drink to get started.</p></div></div>
+    <div class="cart-footer"><div class="total-line"><span>Total</span><strong id="cart-total">$0.00</strong></div>
+      <label for="payment-method">Payment method</label><select id="payment-method"><option value="cash">Cash (simulated)</option><option value="qr">QR payment (simulated)</option><option value="card">Card (simulated)</option></select>
+      <button id="checkout-button" class="primary-button" disabled>Continue to payment <span>→</span></button>
+      <p class="tiny-note">Demo only. No real money is charged.</p>
+    </div>
+  </aside>
+</main>
+<footer class="site-footer">Bean & Brew Coffee Vending Simulation <span><a href="{{ url_for('api_status') }}">System status</a></span></footer>
+<div id="toast" class="toast" role="status"></div>
+
+<div id="customize-modal" class="modal-backdrop" hidden>
+  <section class="customize-modal" role="dialog" aria-modal="true" aria-labelledby="customize-title">
+    <button type="button" class="modal-close" id="modal-close" aria-label="Close">×</button>
+    <p class="eyebrow">MAKE IT YOURS</p><h2 id="customize-title">Customize drink</h2>
+    <p id="customize-description" class="muted">Choose your options.</p>
+    <form id="customize-form" class="customize-form">
+      <label for="drink-size">Size</label><select id="drink-size" required></select>
+      <label for="drink-temperature">Temperature</label><select id="drink-temperature" required></select>
+      <label for="drink-sugar">Sugar level</label><select id="drink-sugar" required></select>
+      <div class="customize-price"><span>Price per drink</span><strong id="customize-price">$0.00</strong></div>
+      <button type="submit" class="primary-button">Add to order <span>+</span></button>
+    </form>
+  </section>
+</div>
+</body></html>

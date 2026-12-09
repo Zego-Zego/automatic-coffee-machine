@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Preparing your drink</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="simple-page">
+    <main class="simple-card prep-card">
+        <div class="big-icon">☕</div>
+        <p class="eyebrow">ORDER {{ order.order_number }}</p>
+        <h1>Your drink is being prepared</h1>
+        <p>Our virtual coffee machine is working on your order.</p>
+        <div class="progress"><span></span></div>
+        <p class="muted">Preparation simulation</p>
+        <form method="post" action="{{ url_for('complete_order', order_id=order.id) }}"><button
+                class="primary-button">Finish preparation →</button></form>
+        <p class="tiny-note">Click when the preparation animation/demo should finish.</p>
+    </main>
+</body>
+
+</html>
